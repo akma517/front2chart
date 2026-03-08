@@ -1,0 +1,19 @@
+{
+  "name": "front2chart",
+  "version": "1.0.0",
+  "description": "WebSquare 화면 흐름 자동 문서화 도구 - XML/JS를 Mermaid 다이어그램으로 변환",
+  "main": "dist/index.html",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && open dist/index.html"
+  },
+  "keywords": [
+    "websquare",
+    "flow-diagram",
+    "mermaid",
+    "documentation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {}
+}

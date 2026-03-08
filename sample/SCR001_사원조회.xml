@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ev="http://www.w3.org/2001/xml-events"
+      xmlns:w2="http://www.inswave.com/websquare"
+      xmlns:xf="http://www.w3.org/2002/xforms">
+
+<head>
+  <w2:type>DEFAULT</w2:type>
+  <w2:buildDate>2024-03-08</w2:buildDate>
+
+  <xf:model>
+    <xf:instance>
+      <data xmlns="">
+        <dsList>
+          <record>
+            <empNo></empNo>
+            <empNm></empNm>
+            <dept></dept>
+          </record>
+        </dsList>
+      </data>
+    </xf:instance>
+
+    <w2:dataCollection baseNode="map">
+      <w2:data id="dsList" path="/data/dsList/record" type="list" />
+      <w2:data id="dsSearch" path="/data/search" type="single" />
+    </w2:dataCollection>
+
+    <w2:workflowCollection />
+  </xf:model>
+
+  <script type="javascript"><![CDATA[
+    // 화면 로드 시
+    function onLoad() {
+      console.log("화면 로드");
+    }
+
+    // 조회 버튼 클릭
+    function fnSearch() {
+      // 검증
+      if (validateSearch()) {
+        return;
+      }
+      
+      // 공통 함수 호출
+      gfn_showLoading();
+      
+      // 서비스 호출
+      svc.searchEmployee();
+    }
+
+    // 검증 함수
+    function validateSearch() {
+      var empNo = document.getElementById("iptEmpNo").value;
+      if (!empNo) {
+        alert("사번을 입력하세요");
+        return false;
+      }
+      return true;
+    }
+
+    // 저장 버튼 클릭
+    function fnSave() {
+      if (!validateSave()) {
+        return;
+      }
+      
+      svc.saveEmployee();
+    }
+
+    // 저장 검증
+    function validateSave() {
+      return true;
+    }
+
+    // 그리드 셀 클릭
+    function fnCellClick(row, col) {
+      var empNo = dsList.getCellData(row, "empNo");
+      openPopup("EMP_DETAIL", empNo);
+    }
+
+    // 팝업 열기
+    function openPopup(popupId, param) {
+      console.log("팝업 열기: " + popupId);
+    }
+    function validate(){
+      return true;
+    }
+
+    // 예제: if문 분기 테스트
+    function example() {
+      if (!validate()) {
+        doA();
+      }
+      doB(); // 항상 실행
+    }
+  ]]></script>
+
+  <style type="text/css"><![CDATA[
+    #pnlSearch {
+      background-color: #f5f5f5;
+      padding: 10px;
+    }
+  ]]></style>
+</head>
+
+<body>
+  <w2:panel id="pnlSearch" width="100%" height="80px">
+    <w2:inputBox id="iptEmpNo" label="사번" dataCollection="dsSearch.empNo" />
+    <w2:inputBox id="iptEmpNm" label="이름" dataCollection="dsSearch.empNm" />
+    <w2:button id="exapmple" label="예시" onclick="example" />
+    <w2:button id="btnSearch" label="조회" onclick="fnSearch" />
+    <w2:button id="btnSave" label="저장" onclick="fnSave" />
+  </w2:panel>
+
+  <w2:gridView id="grdList" dataCollection="dsList" width="100%" height="300px">
+    <events>
+      <cellClick handler="fnCellClick" />
+    </events>
+  </w2:gridView>
+</body>
+</html>

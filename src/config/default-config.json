@@ -1,0 +1,314 @@
+{
+  "version": "1.0.0",
+  "description": "Front2Chart 설정 파일 - 이 파일을 수정하여 프로젝트별 커스터마이징",
+  
+  "_comment_1": "========== 1. 컴포넌트 인식 규칙 ==========",
+  "componentRules": [
+    {
+      "name": "버튼 컴포넌트",
+      "tagPattern": "^w2:.*[Bb]utton$",
+      "type": "button",
+      "labelFrom": ["label", "value", "id"],
+      "eventAttributes": ["onclick", "ondblclick"],
+      "icon": "🔘",
+      "color": "#6366f1"
+    },
+    {
+      "name": "입력 컴포넌트",
+      "tagPattern": "^w2:.*(input|Input|text|Text).*$",
+      "type": "input",
+      "labelFrom": ["label", "placeholder", "id"],
+      "eventAttributes": ["onchange", "onblur", "onfocus"],
+      "icon": "📝",
+      "color": "#8b5cf6"
+    },
+    {
+      "name": "그리드 컴포넌트",
+      "tagPattern": "^w2:grid.*$",
+      "type": "grid",
+      "labelFrom": ["id", "caption"],
+      "eventAttributes": [],
+      "hasEventsChild": true,
+      "dataBindingAttr": "dataCollection",
+      "icon": "📊",
+      "color": "#06b6d4"
+    },
+    {
+      "name": "콤보박스",
+      "tagPattern": "^w2:.*[Cc]ombo.*$",
+      "type": "combo",
+      "labelFrom": ["label", "id"],
+      "eventAttributes": ["onchange", "onselect"],
+      "icon": "📋",
+      "color": "#10b981"
+    },
+    {
+      "name": "화면 전환",
+      "tagPattern": "^w2:.*[Ff]rame$",
+      "type": "navigation",
+      "navigationAttr": "src",
+      "icon": "🔗",
+      "color": "#f59e0b"
+    }
+  ],
+  
+  "_comment_2": "========== 2. 이벤트 추출 규칙 ==========",
+  "eventRules": [
+    {
+      "name": "속성 기반 이벤트",
+      "strategy": "attribute",
+      "attributePattern": "^on",
+      "enabled": true
+    },
+    {
+      "name": "복합 이벤트 문자열",
+      "strategy": "compound",
+      "attributeName": "event",
+      "delimiter": ";",
+      "itemPattern": "([^:]+):([^;]+)",
+      "enabled": true
+    },
+    {
+      "name": "자식 노드 이벤트",
+      "strategy": "childNode",
+      "parentTag": "events",
+      "handlerAttribute": "handler",
+      "enabled": true
+    }
+  ],
+  
+  "_comment_3": "========== 3. 함수 호출 인식 규칙 ==========",
+  "functionCallRules": [
+    {
+      "name": "scwin 객체 함수",
+      "patterns": ["^scwin\\."],
+      "category": "handler",
+      "color": "#6366f1",
+      "includeInDiagram": true
+    },
+    {
+      "name": "핸들러 함수",
+      "patterns": ["^fn[A-Z]", "^handle[A-Z]", "^on[A-Z]"],
+      "category": "handler",
+      "color": "#6366f1",
+      "includeInDiagram": true
+    },
+    {
+      "name": "계산 함수",
+      "patterns": ["^calc[A-Z]", "^compute[A-Z]"],
+      "category": "calculation",
+      "color": "#f59e0b",
+      "includeInDiagram": true
+    },
+    {
+      "name": "검증 함수",
+      "patterns": ["^validate[A-Z]", "^check[A-Z]", "^verify[A-Z]"],
+      "category": "validation",
+      "color": "#f59e0b",
+      "includeInDiagram": true
+    },
+    {
+      "name": "저장/제출 함수",
+      "patterns": ["^save[A-Z]", "^submit[A-Z]", "^insert[A-Z]", "^update[A-Z]", "^delete[A-Z]"],
+      "category": "persistence",
+      "color": "#ef4444",
+      "includeInDiagram": true
+    },
+    {
+      "name": "서비스 호출",
+      "patterns": ["^svc\\.", "^service\\.", "^Service\\.", "^ajax\\.", "^http\\."],
+      "category": "service",
+      "color": "#10b981",
+      "includeInDiagram": true
+    },
+    {
+      "name": "공통 함수",
+      "patterns": ["^gfn_", "^common\\.", "^util\\.", "^Common\\."],
+      "category": "common",
+      "color": "#8b5cf6",
+      "includeInDiagram": true
+    },
+    {
+      "name": "업무영역 공통 라이브러리",
+      "patterns": ["^\\w+Lib\\.", "^\\w+LibUtil\\."],
+      "category": "common",
+      "color": "#8b5cf6",
+      "includeInDiagram": true
+    },
+    {
+      "name": "scvar 객체 변수",
+      "patterns": ["^scvar\\."],
+      "category": "variable",
+      "color": "#64748b",
+      "includeInDiagram": false
+    },
+    {
+      "name": "화면 전환",
+      "patterns": ["openPopup", "closePopup", "moveToPage", "goNext", "goPrev", "showModal"],
+      "category": "navigation",
+      "color": "#ec4899",
+      "includeInDiagram": true
+    },
+    {
+      "name": "테스트/예제 함수",
+      "patterns": ["^validate$", "^do[A-Z]", "^test[A-Z]?", "^example"],
+      "category": "handler",
+      "color": "#6366f1",
+      "includeInDiagram": true
+    },
+    {
+      "name": "내부 함수 (제외)",
+      "patterns": ["^_", "^console\\.", "^setTimeout", "^setInterval", "^alert$", "^confirm$", "^prompt$"],
+      "category": "internal",
+      "includeInDiagram": false
+    }
+  ],
+  
+  "_comment_4": "========== 4. 서비스 코드 파싱 규칙 ==========",
+  "serviceCodeParsing": {
+    "enabled": true,
+    "pattern": "^S([A-Z]{3})(\\d{6})$",
+    "groups": {
+      "prefix": 1,
+      "businessArea": 1,
+      "serviceCode": 2
+    },
+    "extractFrom": [
+      "executeSubmission",
+      "executeService",
+      "callService"
+    ],
+    "callbackPatterns": {
+      "switchBased": {
+        "enabled": true,
+        "functionPatterns": ["^callback", "^fnCallback", "^serviceCallback"],
+        "switchVariable": ["serviceId", "svcId", "submissionId"],
+        "description": "하나의 콜백함수에서 switch문으로 서비스ID 분기"
+      },
+      "dedicatedCallback": {
+        "enabled": true,
+        "parameterPatterns": ["callback", "callbackFn", "successCallback"],
+        "description": "submission에 개별 콜백함수 지정"
+      }
+    }
+  },
+  
+  "_comment_5": "========== 5. 화면 ID 메타데이터 규칙 ==========",
+  "screenIdParsing": {
+    "enabled": true,
+    "pattern": "^([A-Z]{3})(\\d{5})([TPMS])\\.xml$",
+    "groups": {
+      "businessArea": 1,
+      "screenCode": 2,
+      "screenType": 3
+    },
+    "screenTypes": {
+      "T": "임베딩화면",
+      "P": "팝업화면",
+      "M": "메인화면",
+      "S": "스크립트전용화면"
+    }
+  },
+  
+  "_comment_6": "========== 6. 데이터 스키마 파싱 규칙 ==========",
+  "dataCollectionParsing": {
+    "enabled": true,
+    "tags": ["w2:dataList", "w2:dataMap"],
+    "idAttribute": "id",
+    "submissionBinding": {
+      "enabled": true,
+      "submissionTag": "w2:submission",
+      "bindingAttributes": [
+        "target",
+        "ref",
+        "reference",
+        "requestData",
+        "responseData"
+      ],
+      "description": "submission에서 사용되는 데이터 스키마 추적"
+    }
+  },
+  
+  "_comment_7": "========== 7. XML 파싱 설정 ==========",
+  "xmlParsing": {
+    "namespaces": ["w2", "xf", "ev"],
+    "scriptTag": "script",
+    "scriptType": ["javascript", "text/javascript"],
+    "cdataExtraction": true,
+    "encoding": "utf-8"
+  },
+  
+  "_comment_8": "========== 8. JavaScript 파싱 설정 ==========",
+  "jsParsing": {
+    "ecmaVersion": 2020,
+    "sourceType": "script",
+    "functionPatterns": [
+      "function\\s+(\\w+)\\s*\\(",
+      "var\\s+(\\w+)\\s*=\\s*function",
+      "const\\s+(\\w+)\\s*=\\s*function",
+      "let\\s+(\\w+)\\s*=\\s*function",
+      "(\\w+)\\s*=\\s*function",
+      "const\\s+(\\w+)\\s*=\\s*\\([^)]*\\)\\s*=>",
+      "let\\s+(\\w+)\\s*=\\s*\\([^)]*\\)\\s*=>",
+      "scwin\\.(\\w+)\\s*=\\s*function",
+      "scvar\\.(\\w+)\\s*="
+    ]
+  },
+  
+  "_comment_9": "========== 9. 다이어그램 생성 설정 ==========",
+  "diagramGeneration": {
+    "direction": "TB",
+    "theme": "default",
+    "showStartNode": true,
+    "showEndNode": false,
+    "groupByComponent": false,
+    "maxDepth": 3,
+    "nodeShapes": {
+      "start": "([{label}])",
+      "end": "([{label}])",
+      "button": "[{label}]",
+      "input": "[/{label}/]",
+      "grid": "[{label}]",
+      "combo": "[{label}]",
+      "event": "[{label}]",
+      "handler": "[{label}]",
+      "condition": "{{{label}}}",
+      "loop": "[{label}]",
+      "switch": "{{{label}}}",
+      "validation": "{{{label}}}",
+      "common": "[[{label}]]",
+      "calculation": "[{label}]",
+      "persistence": "[{label}]",
+      "service": "[[{label}]]",
+      "navigation": "[{label}]"
+    },
+    "edgeLabels": {
+      "ui-event": "이벤트",
+      "handler-call": "호출",
+      "function-call": "",
+      "navigation": "이동"
+    }
+  },
+  
+  "_comment_10": "========== 10. 출력 설정 ==========",
+  "output": {
+    "formats": ["mermaid", "html"],
+    "fileNaming": "{screenId}",
+    "includeMetadata": true
+  },
+  
+  "_comment_11": "========== 11. UI 설정 ==========",
+  "ui": {
+    "theme": "glass",
+    "accentColor": "#6366f1",
+    "language": "ko"
+  },
+  
+  "_comment_12": "========== 12. 디버그 설정 ==========",
+  "debug": {
+    "enabled": false,
+    "logLevel": "info",
+    "showRuleMatching": false,
+    "showASTNodes": false
+  }
+}

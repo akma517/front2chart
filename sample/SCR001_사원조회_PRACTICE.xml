@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ev="http://www.w3.org/2001/xml-events"
+      xmlns:w2="http://www.inswave.com/websquare"
+      xmlns:xf="http://www.w3.org/2002/xforms">
+
+<head>
+  <w2:type>DEFAULT</w2:type>
+  <w2:buildDate>2024-03-08</w2:buildDate>
+
+  <xf:model>
+    <xf:instance>
+      <data xmlns="">
+        <dsList>
+          <record>
+            <empNo></empNo>
+            <empNm></empNm>
+            <dept></dept>
+            <status></status>
+            <salary></salary>
+          </record>
+        </dsList>
+      </data>
+    </xf:instance>
+
+    <w2:dataCollection baseNode="map">
+      <w2:data id="dsList" path="/data/dsList/record" type="list" />
+      <w2:data id="dsSearch" path="/data/search" type="single" />
+    </w2:dataCollection>
+  </xf:model>
+
+  <script type="javascript"><![CDATA[
+    // 화면 로드 시
+    function onLoad() {
+      console.log("화면 로드");
+      initializeScreen();
+    }
+
+    // 초기화 - for 루프 예제
+    function initializeScreen() {
+      var initSteps = ["loadConfig", "setDefaults", "bindEvents"];
+      
+      // for 루프 - 초기화 단계
+      for (var i = 0; i < initSteps.length; i++) {
+        console.log("초기화: " + initSteps[i]);
+        executeInitStep(initSteps[i]);
+      }
+      
+      gfn_setDefaultValues();
+    }
+    
+    // 초기화 단계 실행
+    function executeInitStep(step) {
+      console.log("실행: " + step);
+    }
+
+    // 조회 버튼 - 복합 검증 (중첩 if)
+    function fnSearch() {
+      // 중첩된 if 문
+      if (validateSearch()) {
+        if (checkPermission()) {
+          if (checkSearchLimit()) {
+            gfn_showLoading();
+            svc.searchEmployee();
+          } else {
+            alert("조회 횟수 초과");
+          }
+        } else {
+          alert("권한 없음");
+        }
+      }
+    }
+
+    // 검증 함수 - if-else 체인
+    function validateSearch() {
+      var empNo = document.getElementById("iptEmpNo").value;
+      var empNm = document.getElementById("iptEmpNm").value;
+      
+      // if-else 체인
+      if (!empNo && !empNm) {
+        alert("사번 또는 이름을 입력하세요");
+        return false;
+      } else if (empNo && empNo.length < 4) {
+        alert("사번은 4자리 이상 입력하세요");
+        return false;
+      } else if (empNm && empNm.length < 2) {
+        alert("이름은 2자 이상 입력하세요");
+        return false;
+      } else {
+        return true;
+      }
+    }
+
+    // 권한 체크 - 단순 if
+    function checkPermission() {
+      var userRole = gfn_getUserRole();
+      if (userRole === "ADMIN" || userRole === "MANAGER") {
+        return true;
+      }
+      return false;
+    }
+
+    // 조회 제한 체크
+    function checkSearchLimit() {
+      var searchCount = gfn_getSearchCount();
+      if (searchCount < 100) {
+        return true;
+      }
+      return false;
+    }
+
+    // 저장 버튼 - switch 문 예제 (저장 타입별 분기)
+    function fnSave() {
+      var saveType = getSaveType();
+      
+      // switch 문 - 저장 타입
+      switch (saveType) {
+        case "SINGLE":
+          if (validateSingleSave()) {
+            svc.saveSingleEmployee();
+          }
+          break;
+        case "MULTI":
+          if (validateMultiSave()) {
+            svc.saveMultiEmployee();
+          }
+          break;
+        case "BATCH":
+          if (confirm("일괄 저장하시겠습니까?")) {
+            svc.saveBatchEmployee();
+          }
+          break;
+        default:
+          alert("저장 타입을 선택하세요");
+          break;
+      }
+    }
+
+    // 저장 타입 결정
+    function getSaveType() {
+      var selectedCount = dsList.getSelectedRows().length;
+      if (selectedCount > 1) {
+        return "MULTI";
+      } else if (selectedCount === 1) {
+        return "SINGLE";
+      }
+      return "BATCH";
+    }
+
+    // 단일 저장 검증 - for + break
+    function validateSingleSave() {
+      var saveFields = ["empNo", "empNm", "dept"];
+      
+      // for 루프 + break
+      for (var i = 0; i < saveFields.length; i++) {
+        var fieldValue = document.getElementById("ipt" + saveFields[i]).value;
+        if (!fieldValue) {
+          alert(saveFields[i] + " 필수 입력");
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // 다중 저장 검증
+    function validateMultiSave() {
+      var selectedRows = dsList.getSelectedRows();
+      if (selectedRows.length > 0) {
+        return true;
+      }
+      alert("저장할 데이터를 선택하세요");
+      return false;
+    }
+
+    // 그리드 셀 클릭 - switch + if-else 복합 (컬럼별 액션)
+    function fnCellClick(row, col) {
+      var empNo = dsList.getCellData(row, "empNo");
+      var colType = getColumnType(col);
+      
+      // switch - 컬럼 타입별 분기
+      switch (colType) {
+        case "NAME":
+          if (empNo) {
+            showDetailPopup(empNo);
+          } else {
+            alert("사번이 없습니다");
+          }
+          break;
+        case "DEPT":
+          if (empNo) {
+            showDeptInfo(empNo);
+          }
+          break;
+        case "SALARY":
+          if (confirm("급여 정보를 조회하시겠습니까?")) {
+            showSalaryPopup(empNo);
+          }
+          break;
+        default:
+          showRowInfo(row);
+          break;
+      }
+    }
+    
+    // 컬럼 타입 결정
+    function getColumnType(col) {
+      if (col === 0) return "NAME";
+      if (col === 1) return "DEPT";
+      if (col === 2) return "SALARY";
+      return "OTHER";
+    }
+    
+    // 상세 팝업
+    function showDetailPopup(empNo) {
+      openPopup("EMP_DETAIL", empNo);
+    }
+    
+    // 부서 정보
+    function showDeptInfo(empNo) {
+      console.log("부서 정보: " + empNo);
+    }
+    
+    // 급여 팝업
+    function showSalaryPopup(empNo) {
+      openPopup("SALARY_INFO", empNo);
+    }
+    
+    // 행 정보
+    function showRowInfo(row) {
+      console.log("행 정보: " + row);
+    }
+
+    // 사원 정보 표시
+    function showEmployeeInfo(empNo) {
+      console.log("사원 정보: " + empNo);
+    }
+
+    // 일괄 처리 - while 루프 예제
+    function fnBatchProcess() {
+      var selectedRows = dsList.getSelectedRows();
+      var index = 0;
+      
+      // while 루프
+      while (index < selectedRows.length) {
+        var row = selectedRows[index];
+        var empNo = dsList.getCellData(row, "empNo");
+        
+        if (processEmployee(empNo)) {
+          console.log("처리 완료: " + empNo);
+        } else {
+          console.log("처리 실패: " + empNo);
+          break; // 실패 시 중단
+        }
+        
+        index++;
+      }
+      
+      alert("처리 완료: " + index + "건");
+    }
+
+    // 사원 처리
+    function processEmployee(empNo) {
+      if (empNo) {
+        return true;
+      }
+      return false;
+    }
+
+    // 급여 계산 - do-while 예제
+    function fnCalculateSalary() {
+      var rowCount = dsList.getRowCount();
+      var index = 0;
+      var totalSalary = 0;
+      
+      // do-while 루프
+      do {
+        if (index < rowCount) {
+          var salary = dsList.getCellData(index, "salary");
+          var status = dsList.getCellData(index, "status");
+          
+          // 중첩 if
+          if (status === "ACTIVE") {
+            if (salary > 0) {
+              totalSalary += parseInt(salary);
+            }
+          }
+        }
+        index++;
+      } while (index < rowCount);
+      
+      alert("총 급여: " + totalSalary);
+    }
+
+    // 데이터 필터링 - for + continue 예제
+    function fnFilterData() {
+      var rowCount = dsList.getRowCount();
+      var devCount = 0;
+      var salesCount = 0;
+      
+      // for + continue
+      for (var i = 0; i < rowCount; i++) {
+        var status = dsList.getCellData(i, "status");
+        
+        // continue - 비활성 건너뛰기
+        if (status === "INACTIVE") {
+          continue;
+        }
+        
+        var dept = dsList.getCellData(i, "dept");
+        if (dept === "개발팀") {
+          devCount++;
+        } else if (dept === "영업팀") {
+          salesCount++;
+        }
+      }
+      
+      alert("개발팀: " + devCount + "명, 영업팀: " + salesCount + "명");
+    }
+
+    // 복잡한 검증 - 중첩 for + if + switch
+    function fnComplexValidation() {
+      var rowCount = dsList.getRowCount();
+      var warnings = [];
+      
+      // 외부 for - 전체 행 순회
+      for (var i = 0; i < rowCount; i++) {
+        var empNo = dsList.getCellData(i, "empNo");
+        var grade = dsList.getCellData(i, "grade");
+        var salary = dsList.getCellData(i, "salary");
+        
+        // 중첩 if
+        if (empNo && salary) {
+          // switch - 직급별 급여 검증
+          switch (grade) {
+            case "SENIOR":
+              if (salary < 5000) {
+                warnings.push("SENIOR 최소 급여 미달: " + empNo);
+              }
+              break;
+            case "JUNIOR":
+              if (salary < 3000) {
+                warnings.push("JUNIOR 최소 급여 미달: " + empNo);
+              }
+              break;
+            case "INTERN":
+              if (salary < 2000) {
+                warnings.push("INTERN 최소 급여 미달: " + empNo);
+              }
+              break;
+          }
+        }
+      }
+      
+      // 경고 메시지 출력 - 내부 for
+      if (warnings.length > 0) {
+        var msg = "";
+        for (var j = 0; j < warnings.length; j++) {
+          msg += warnings[j] + "\n";
+        }
+        alert(msg);
+      } else {
+        alert("검증 통과");
+      }
+    }
+
+    // 팝업 열기
+    function openPopup(popupId, param) {
+      console.log("팝업: " + popupId + ", 파라미터: " + param);
+    }
+
+    // 공통 함수들
+    function gfn_showLoading() {
+      console.log("로딩 표시");
+    }
+
+    function gfn_setDefaultValues() {
+      console.log("기본값 설정");
+    }
+
+    function gfn_getUserRole() {
+      return "ADMIN";
+    }
+
+    function gfn_getSearchCount() {
+      return 50;
+    }
+  ]]></script>
+
+  <style type="text/css"><![CDATA[
+    #pnlSearch {
+      background-color: #f5f5f5;
+      padding: 10px;
+    }
+  ]]></style>
+</head>
+
+<body>
+  <w2:panel id="pnlSearch" width="100%" height="120px">
+    <w2:inputBox id="iptEmpNo" label="사번" dataCollection="dsSearch.empNo" />
+    <w2:inputBox id="iptEmpNm" label="이름" dataCollection="dsSearch.empNm" />
+    <w2:inputBox id="iptDept" label="부서" dataCollection="dsSearch.dept" />
+    
+    <w2:button id="btnSearch" label="조회" onclick="fnSearch" />
+    <w2:button id="btnSave" label="저장" onclick="fnSave" />
+    <w2:button id="btnBatch" label="일괄처리" onclick="fnBatchProcess" />
+    <w2:button id="btnCalc" label="급여계산" onclick="fnCalculateSalary" />
+    <w2:button id="btnFilter" label="필터링" onclick="fnFilterData" />
+    <w2:button id="btnValidate" label="복합검증" onclick="fnComplexValidation" />
+  </w2:panel>
+
+  <w2:gridView id="grdList" dataCollection="dsList" width="100%" height="400px">
+    <events>
+      <cellClick handler="fnCellClick" />
+    </events>
+  </w2:gridView>
+</body>
+</html>
